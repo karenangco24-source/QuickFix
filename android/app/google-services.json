@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "954996345212",
+    "project_id": "campusfix-2da42",
+    "storage_bucket": "campusfix-2da42.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:954996345212:android:3777b4237a413e12857cf9",
+        "android_client_info": {
+          "package_name": "com.example.quick_fix_mobapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "954996345212-caehth37r1jhs8bhnfvnh178rcvusdut.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBBcj0BsnlWlK1vTegxkNBjhXwI0rJgHtw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "954996345212-caehth37r1jhs8bhnfvnh178rcvusdut.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "954996345212-obh4i84cgopa8mshqir5545kqppc3h9e.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.quickFixMobapp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

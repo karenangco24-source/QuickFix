@@ -11,6 +11,7 @@ import '../widgets/notification_style.dart';
 import '../widgets/profile_info_row.dart';
 import '../widgets/section_header.dart';
 import '../widgets/status_legend.dart';
+import '../widgets/tab_back_button.dart';
 import 'edit_profile_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -20,12 +21,16 @@ class ProfileScreen extends StatefulWidget {
     required this.helpRepository,
     required this.notificationPreferences,
     required this.onSignOut,
+    this.onBack,
   });
 
   final ProfileRepository profileRepository;
   final HelpRepository helpRepository;
   final NotificationPreferencesRepository notificationPreferences;
   final Future<void> Function() onSignOut;
+
+  /// Shows a back arrow that returns to the previous tab.
+  final VoidCallback? onBack;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -89,11 +94,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String _description(NotificationType type) {
     switch (type) {
       case NotificationType.reportReceived:
-        return 'Tells you when we receive your report.';
+        return 'Tells you when your report has been submitted.';
       case NotificationType.statusUpdate:
         return 'Tells you when a report moves to a new status.';
       case NotificationType.issueResolved:
         return 'Tells you when your issue has been fixed.';
+      case NotificationType.newReport:
+        return 'Tells staff when a student sends a new report.';
     }
   }
 
@@ -108,7 +115,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(
+        title: const Text('Profile'),
+        leading: widget.onBack == null
+            ? null
+            : TabBackButton(onPressed: widget.onBack!),
+      ),
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {
@@ -132,6 +144,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildContent(BuildContext context, UserProfile profile) {
     final isStaff = profile.role == UserRole.staff;
+    // "New Report" is a staff-only alert, so students don't get a switch for it.
+    final studentTypes = NotificationType.values
+        .where((t) => t != NotificationType.newReport);
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -142,6 +157,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           subtitle: _subtitle(profile),
         ),
 
+        // ---- Account ----
         const SectionHeader(icon: Icons.person_outline_rounded, title: 'Account'),
         Card(
           child: Padding(
@@ -208,6 +224,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
 
+        // ---- Notifications (students only) ----
         if (!isStaff) ...[
           const SectionHeader(
             icon: Icons.notifications_none_rounded,
@@ -216,7 +233,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Card(
             child: Column(
               children: [
-                for (final type in NotificationType.values)
+                for (final type in studentTypes)
                   SwitchListTile(
                     secondary: Icon(type.icon, color: type.color),
                     title: Text(type.label),
@@ -233,6 +250,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ],
 
+        // ---- Help ----
         const SectionHeader(icon: Icons.help_outline_rounded, title: 'Help'),
         Card(
           clipBehavior: Clip.antiAlias,

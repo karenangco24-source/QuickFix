@@ -1,7 +1,9 @@
-
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+
+import '../models/campus_locations.dart';
 import '../models/report.dart';
 import '../repositories/notification_repository.dart';
 import '../repositories/report_repository.dart';
@@ -30,6 +32,7 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _locationController = TextEditingController();
+  final _locationDetailController = TextEditingController();
   final _descriptionController = TextEditingController();
 
   final ImagePicker _imagePicker = ImagePicker();
@@ -41,7 +44,6 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
   @override
   void initState() {
     super.initState();
-
     _viewModel = ReportIssueViewModel(
       reportRepository: widget.reportRepository,
       notificationRepository: widget.notificationRepository,
@@ -53,9 +55,30 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
   void dispose() {
     _titleController.dispose();
     _locationController.dispose();
+    _locationDetailController.dispose();
     _descriptionController.dispose();
     _viewModel.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickLocation() async {
+    FocusScope.of(context).unfocus();
+    final current = _locationController.text.trim();
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => _LocationPickerSheet(
+        selected: current.isEmpty ? null : current,
+      ),
+    );
+    if (!mounted || chosen == null) return;
+    setState(() {
+      _locationController.text = chosen;
+    });
   }
 
   Future<void> _pickImage() async {
@@ -72,7 +95,6 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
       });
     } catch (_) {
       if (!mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Unable to select a photo. Please try again.'),
@@ -96,7 +118,10 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
       title: _titleController.text.trim(),
       description: _descriptionController.text.trim(),
       category: _selectedIssueType!,
-      location: _locationController.text.trim(),
+      location: CampusLocations.compose(
+        _locationController.text.trim(),
+        _locationDetailController.text,
+      ),
       photoPath: _selectedImage?.path,
     );
 
@@ -206,24 +231,44 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
               const SizedBox(height: 8),
               TextFormField(
                 controller: _locationController,
-                textCapitalization: TextCapitalization.sentences,
+                readOnly: true,
+                onTap: _pickLocation,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 decoration: _inputDecoration(
-                  hint: 'e.g. Library, 2nd floor, near Room 204',
+                  hint: 'Tap to choose a location',
                   icon: Icons.location_on_outlined,
-                ),
+                ).copyWith(suffixIcon: const Icon(Icons.arrow_drop_down)),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Please enter the location.';
-                  }
-                  if (value.trim().length < 3) {
-                    return 'Please provide a more specific location.';
+                    return 'Please choose the location.';
                   }
                   return null;
                 },
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               const Text(
-                'Include the building, floor, room, or nearest landmark.',
+                'Tap to see the full list. You can also search inside it.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppTheme.mutedText,
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              _buildLabel('Specific spot (Optional)'),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: _locationDetailController,
+                maxLength: 80,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: _inputDecoration(
+                  hint: 'e.g. near the door, beside the elevator',
+                  icon: Icons.pin_drop_outlined,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Add a landmark if it helps staff find the problem.',
                 style: TextStyle(
                   fontSize: 12,
                   color: AppTheme.mutedText,
@@ -317,7 +362,6 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
                 listenable: _viewModel,
                 builder: (context, _) {
                   final isSubmitting = _viewModel.isSubmitting;
-
                   return SizedBox(
                     height: 54,
                     child: FilledButton.icon(
@@ -416,6 +460,166 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
   }
 }
 
+/// The full list of places, grouped by floor, with a search box on top.
+/// Returns the chosen place when the student taps one.
+class _LocationPickerSheet extends StatefulWidget {
+  const _LocationPickerSheet({this.selected});
+
+  final String? selected;
+
+  @override
+  State<_LocationPickerSheet> createState() => _LocationPickerSheetState();
+}
+
+class _LocationPickerSheetState extends State<_LocationPickerSheet> {
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Widget _placeTile(String place) {
+    final isSelected = place == widget.selected;
+    return ListTile(
+      title: Text(
+        place,
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+          color: AppTheme.darkText,
+        ),
+      ),
+      trailing: isSelected
+          ? const Icon(Icons.check_circle, color: AppTheme.darkText)
+          : null,
+      onTap: () => Navigator.of(context).pop(place),
+    );
+  }
+
+  Widget _buildList() {
+    final searching = _query.trim().isNotEmpty;
+
+    if (searching) {
+      final results = CampusLocations.search(_query);
+      if (results.isEmpty) {
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              'No locations match "${_query.trim()}".',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, color: AppTheme.mutedText),
+            ),
+          ),
+        );
+      }
+      return ListView(
+        children: [for (final place in results) _placeTile(place)],
+      );
+    }
+
+    return ListView(
+      children: [
+        for (final entry in CampusLocations.groups.entries) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+            child: Text(
+              entry.key.toUpperCase(),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1,
+                color: AppTheme.mutedText,
+              ),
+            ),
+          ),
+          for (final place in entry.value) _placeTile(place),
+        ],
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final height = (media.size.height - media.viewInsets.bottom) * 0.9;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+      child: SizedBox(
+        height: height,
+        child: Column(
+          children: [
+            const SizedBox(height: 10),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppTheme.darkText.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 8, 8),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Choose the location',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.darkText,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Close',
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: TextField(
+                controller: _searchController,
+                onChanged: (value) => setState(() => _query = value),
+                decoration: InputDecoration(
+                  hintText: 'Search, e.g. 1005 or restroom',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: _query.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Clear search',
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _query = '');
+                          },
+                        ),
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Expanded(child: _buildList()),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class SubmissionConfirmationScreen extends StatelessWidget {
   final Report report;
 
@@ -424,8 +628,9 @@ class SubmissionConfirmationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // The back arrow is shown automatically, so the student can always
+      // go back to where they came from.
       appBar: AppBar(
-        automaticallyImplyLeading: false,
         title: const Text(
           'Submission Confirmation',
           style: TextStyle(fontWeight: FontWeight.w800),

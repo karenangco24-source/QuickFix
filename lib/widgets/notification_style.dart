@@ -13,6 +13,8 @@ extension NotificationTypeStyle on NotificationType {
         return Icons.autorenew;
       case NotificationType.issueResolved:
         return Icons.check_circle_outline;
+      case NotificationType.newReport:
+        return Icons.notification_add_outlined;
     }
   }
 
@@ -24,6 +26,8 @@ extension NotificationTypeStyle on NotificationType {
         return Colors.deepPurple.shade700;
       case NotificationType.issueResolved:
         return Colors.green.shade800;
+      case NotificationType.newReport:
+        return Colors.orange.shade800;
     }
   }
 }
