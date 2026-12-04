@@ -40,7 +40,6 @@ class ReportIssueViewModel extends ChangeNotifier {
   }) async {
     _isSubmitting = true;
     notifyListeners();
-
     try {
       final profile = await _profileRepository.getProfile();
       final report = await _reportRepository.submitReport(
@@ -52,13 +51,29 @@ class ReportIssueViewModel extends ChangeNotifier {
         photoPath: photoPath,
       );
 
+      // 1) Confirmation for the STUDENT: their report has been submitted.
       try {
         await _notificationRepository.addNotification(
           userId: report.reporterId,
           type: NotificationType.reportReceived,
-          title: 'Report received',
+          title: 'Report submitted',
           message:
-              'We received your report "${report.title}". The campus team will review it soon.',
+              'Your report "${report.title}" has been submitted. The campus team will review it soon.',
+          reportId: report.id,
+          status: report.status,
+        );
+      } catch (_) {
+        // The report is saved even if a notification fails.
+      }
+
+      // 2) Alert for ALL STAFF that a new report came in.
+      try {
+        await _notificationRepository.addNotification(
+          userId: report.reporterId,
+          type: NotificationType.newReport,
+          title: 'New report submitted',
+          message:
+              '${profile.fullName} reported "${report.title}" at ${report.location}.',
           reportId: report.id,
           status: report.status,
         );

@@ -1,13 +1,20 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
+import 'firebase_options.dart';
 import 'navigation/auth_gate.dart';
+import 'repositories/firebase_auth_repository.dart';
 import 'services/app_services.dart';
 import 'theme/app_theme.dart';
 
-void main() {
-  // TODO(firebase): WidgetsFlutterBinding.ensureInitialized();
-  // await Firebase.initializeApp(); then use AppServices.firebase().
-  runApp(CampusFixApp(services: AppServices.inMemory()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  final auth = FirebaseAuthRepository();
+  await auth.init(); // restores a saved login, if there is one
+
+  runApp(CampusFixApp(services: AppServices.firebase(auth)));
 }
 
 class CampusFixApp extends StatelessWidget {

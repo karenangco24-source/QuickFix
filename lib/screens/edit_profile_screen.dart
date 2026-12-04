@@ -4,6 +4,7 @@ import '../models/user_role.dart';
 import '../viewmodels/profile_validators.dart';
 import '../viewmodels/profile_viewmodel.dart';
 import '../widgets/labeled_text_field.dart';
+import '../widgets/profile_info_row.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key, required this.viewModel});
@@ -21,7 +22,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late final TextEditingController _courseController;
   late final TextEditingController _employeeIdController;
   late final TextEditingController _departmentController;
-  late final TextEditingController _emailController;
   late final TextEditingController _phoneController;
 
   bool get _isStaff => widget.viewModel.profile?.role == UserRole.staff;
@@ -38,7 +38,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         TextEditingController(text: profile?.employeeId ?? '');
     _departmentController =
         TextEditingController(text: profile?.department ?? '');
-    _emailController = TextEditingController(text: profile?.email ?? '');
     _phoneController = TextEditingController(text: profile?.phone ?? '');
   }
 
@@ -49,7 +48,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _courseController.dispose();
     _employeeIdController.dispose();
     _departmentController.dispose();
-    _emailController.dispose();
     _phoneController.dispose();
     super.dispose();
   }
@@ -64,7 +62,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       course: _courseController.text.trim(),
       employeeId: _employeeIdController.text.trim(),
       department: _departmentController.text.trim(),
-      email: _emailController.text.trim(),
+      email: widget.viewModel.profile?.email ?? '',
       phone: _phoneController.text.trim(),
     );
     if (!mounted) return;
@@ -83,7 +81,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final isStaff = _isStaff;
-
     return Scaffold(
       appBar: AppBar(title: const Text('Edit Profile')),
       body: SafeArea(
@@ -138,14 +135,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
               ],
               const SizedBox(height: 24),
-              LabeledTextField(
-                label: 'Email',
-                controller: _emailController,
+              ProfileInfoRow(
                 icon: Icons.email_outlined,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                hint: 'name@school.edu',
-                validator: ProfileValidators.email,
+                label: 'Email (your login, cannot be changed here)',
+                value: widget.viewModel.profile?.email ?? '',
               ),
               const SizedBox(height: 24),
               LabeledTextField(
