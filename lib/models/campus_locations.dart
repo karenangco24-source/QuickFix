@@ -7,6 +7,7 @@ class CampusLocations {
   static final Map<String, List<String>> groups = {
     '7th Floor': [
       '7th Floor Canteen',
+      '7th Floor - Auditorium',
       '7th Floor - Ladies Restroom',
       '7th Floor - Gents Restroom',
     ],
@@ -14,6 +15,7 @@ class CampusLocations {
       for (var n = 1001; n <= 1009; n++) '10th Floor - Room $n',
       '10th Floor - Ladies Restroom',
       '10th Floor - Gents Restroom',
+      '10th Floor - Faculty Room',
     ],
     '16th Floor': [
       for (var n = 1601; n <= 1609; n++) '16th Floor - Room $n',
