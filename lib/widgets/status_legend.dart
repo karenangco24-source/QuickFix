@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../models/report_status.dart';
 import 'status_chip.dart';
 
-/// Explains every report status using color + icon + text together,
-/// so the meaning never depends on color alone.
 class StatusLegend extends StatelessWidget {
   const StatusLegend({super.key});
 

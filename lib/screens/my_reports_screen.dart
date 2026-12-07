@@ -20,11 +20,7 @@ class MyReportsScreen extends StatefulWidget {
   });
 
   final ReportRepository repository;
-
-  /// Remembers the selected chip and the chips before it (for the back arrow).
   final FilterHistoryController<ReportStatus> filter;
-
-  /// Shows a back arrow that undoes chip taps, then returns to the previous tab.
   final VoidCallback? onBack;
 
   @override

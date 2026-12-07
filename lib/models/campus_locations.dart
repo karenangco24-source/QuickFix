@@ -1,9 +1,6 @@
-/// Choices for the Location field on the report form.
-/// To add a place, add one line to the right group below.
 class CampusLocations {
   CampusLocations._();
 
-  /// Group title -> places in that group (shown in this order).
   static final Map<String, List<String>> groups = {
     '7th Floor': [
       '7th Floor Canteen',
@@ -30,16 +27,11 @@ class CampusLocations {
   static List<String> get all =>
       groups.values.expand((places) => places).toList();
 
-  /// Joins the chosen place and the optional "specific spot" into one text.
-  /// Example: "10th Floor - Room 1001 - near the door".
   static String compose(String place, String detail) {
     final spot = detail.trim();
     return spot.isEmpty ? place : '$place - $spot';
   }
 
-  /// Places that match what the student typed. Every typed word must match
-  /// the start of a word in the place name (or in its hidden keywords),
-  /// so "1005", "7th", "restroom", "cr", "female" and "lib" all work.
   static List<String> search(String query) {
     final tokens = _words(query);
     if (tokens.isEmpty) return all;
@@ -57,7 +49,6 @@ class CampusLocations {
         .toList();
   }
 
-  /// Extra words people might type that are not in the place name.
   static String _keywords(String place) {
     final p = place.toLowerCase();
     final extra = <String>[];

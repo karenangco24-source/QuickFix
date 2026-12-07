@@ -1,7 +1,6 @@
 import 'dart:math';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
-
+import 'package:flutter/foundation.dart';
 import '../models/report.dart';
 import '../models/report_status.dart';
 import '../models/user_role.dart';
@@ -11,8 +10,6 @@ import 'firestore_mappers.dart';
 import 'report_repository.dart';
 import 'staff_report_repository.dart';
 
-/// Reports live in the `reports` collection. The document ID is the report
-/// number (e.g. QF-7K2M9A), so staff can find a report easily in the console.
 class FirestoreReportRepository
     implements ReportRepository, StaffReportRepository {
   FirestoreReportRepository(this._auth, {FirebaseFirestore? firestore})
@@ -38,21 +35,26 @@ class FirestoreReportRepository
   @override
   Stream<List<Report>> watchMyReports() {
     final user = _auth.currentUser;
-    if (user == null) return Stream<List<Report>>.value(const <Report>[]);
+
+    if (user == null) {
+      return Stream<List<Report>>.value(const <Report>[]);
+    }
+
     return _reports
         .where('reporterId', isEqualTo: user.id)
         .snapshots()
-        .map(_toList)
-        .handleError((_) {});
+        .map(_toList);
   }
 
   @override
   Stream<List<Report>> watchAllReports() {
     final user = _auth.currentUser;
+
     if (user == null || user.role != UserRole.staff) {
       return Stream<List<Report>>.value(const <Report>[]);
     }
-    return _reports.snapshots().map(_toList).handleError((_) {});
+
+    return _reports.snapshots().map(_toList);
   }
 
   @override
@@ -65,11 +67,13 @@ class FirestoreReportRepository
     String? photoPath,
   }) async {
     final user = _auth.currentUser;
+
     if (user == null || user.role != UserRole.student) {
       throw StateError('Only signed-in students can submit reports.');
     }
 
     final reportNumber = _newReportNumber();
+
     await _reports.doc(reportNumber).set({
       'reporterId': user.id,
       'reporterName': reporterName,
@@ -109,6 +113,70 @@ class FirestoreReportRepository
     );
   }
 
+  Future<void> syncReport(Report report) async {
+    final user = _auth.currentUser;
+
+    if (user == null || user.role != UserRole.student) {
+      throw StateError('A signed-in student is required to sync reports.');
+    }
+
+    if (user.id != report.reporterId) {
+      throw StateError('The report does not belong to the signed-in student.');
+    }
+
+    final ref = _reports.doc(report.id);
+
+    final created = await _db.runTransaction<bool>((transaction) async {
+      final existing = await transaction.get(ref);
+
+      if (existing.exists) {
+        final existingReporterId =
+            existing.data()?['reporterId'] as String?;
+
+        if (existingReporterId != report.reporterId) {
+          throw StateError(
+            'A report with this ID already belongs to another user.',
+          );
+        }
+
+        return false;
+      }
+
+      transaction.set(ref, {
+        'reporterId': report.reporterId,
+        'reporterName': report.reporterName,
+        'reporterEmail': user.email,
+        'title': report.title,
+        'description': report.description,
+        'category': report.category,
+        'location': report.location,
+        'status': report.status.name,
+        'photoPath': report.photoPath,
+        'submittedAt': Timestamp.fromDate(report.submittedAt),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      return true;
+    });
+
+    if (created) {
+      ActivityLogger.instance.log(
+        'report_submitted',
+        role: user.role.name,
+        details: {
+          'reportId': report.id,
+          'category': report.category,
+          'location': report.location,
+          'hasPhoto': report.photoPath != null,
+        },
+      );
+    }
+
+    debugPrint(
+      'Report sync completed: ${report.id}, created: $created',
+    );
+  }
+
   @override
   Future<Report> updateStatus({
     required String reportId,
@@ -118,14 +186,20 @@ class FirestoreReportRepository
     String? proofPhotoPath,
   }) async {
     final user = _auth.currentUser;
+
     if (user == null || user.role != UserRole.staff) {
       throw StateError('Only staff can update a report status.');
     }
 
     final ref = _reports.doc(reportId);
     final before = await ref.get();
-    if (!before.exists) throw StateError('Report not found.');
-    final previous = reportStatusFromString(before.data()?['status'] as String?);
+
+    if (!before.exists) {
+      throw StateError('Report not found.');
+    }
+
+    final previous =
+        reportStatusFromString(before.data()?['status'] as String?);
 
     await ref.update({
       'status': status.name,
@@ -158,6 +232,7 @@ class FirestoreReportRepository
 
   Report _fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final d = doc.data() ?? <String, dynamic>{};
+
     return Report(
       id: doc.id,
       reporterId: (d['reporterId'] as String?) ?? '',

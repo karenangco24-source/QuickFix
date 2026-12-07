@@ -11,12 +11,6 @@ import 'firestore_mappers.dart';
 import 'notification_preferences_repository.dart';
 import 'notification_repository.dart';
 
-/// Two kinds of notification documents live in `notifications`:
-///  - STUDENT ones (reportReceived, statusUpdate, issueResolved): have a
-///    `userId` and `isRead`.
-///  - STAFF ones (newReport): have `audience: 'staff'` and a `readBy` list,
-///    so every staff member has their own read state.
-/// Each person's on/off settings live in `notification_prefs/{uid}`.
 class FirestoreNotificationRepository
     implements NotificationRepository, NotificationPreferencesRepository {
   FirestoreNotificationRepository(this._auth, {FirebaseFirestore? firestore})
@@ -64,7 +58,6 @@ class FirestoreNotificationRepository
     required String reportId,
     ReportStatus? status,
   }) async {
-    // "New Report" goes to ALL staff.
     if (type == NotificationType.newReport) {
       await _notifications.add({
         'audience': 'staff',
@@ -79,7 +72,6 @@ class FirestoreNotificationRepository
       return;
     }
 
-    // Student notifications respect the person's on/off settings.
     try {
       final prefs = await _prefsDoc(userId).get();
       if (prefs.data()?[type.name] == false) return;
@@ -174,8 +166,6 @@ class FirestoreNotificationRepository
     var title = (d['title'] as String?) ?? '';
     var message = (d['message'] as String?) ?? '';
 
-    // Older notifications were saved with "received" wording. Students are the
-    // ones who SUBMIT a report (staff receive it), so always show "submitted".
     if (type == NotificationType.reportReceived) {
       title = 'Report submitted';
       message = message

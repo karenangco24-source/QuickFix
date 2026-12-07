@@ -1,6 +1,3 @@
-/// Domain-level status of a report.
-/// No Flutter/UI imports here (Single Responsibility): colors and icons
-/// live in widgets/status_style.dart.
 enum ReportStatus {
   submitted,
   inReview,
@@ -20,7 +17,6 @@ enum ReportStatus {
     }
   }
 
-  /// Plain-language explanation shown on the Report Details screen.
   String get explanation {
     switch (this) {
       case ReportStatus.submitted:

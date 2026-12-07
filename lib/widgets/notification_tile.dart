@@ -5,10 +5,6 @@ import '../theme/app_theme.dart';
 import 'notification_style.dart';
 import 'status_chip.dart';
 
-/// One tappable notification in the Notifications list.
-/// All cards share the app's white/yellow look. Unread items are marked by a
-/// pale yellow fill, a yellow outline, a "NEW" text badge, and a bold title,
-/// so color is never the only signal.
 class NotificationTile extends StatelessWidget {
   const NotificationTile({
     super.key,
@@ -26,7 +22,6 @@ class NotificationTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final isUnread = !notification.isRead;
 
-    // Solid colors (not see-through), so the card never looks muddy.
     final unreadFill =
         Color.alphaBlend(AppTheme.primaryYellow.withAlpha(46), Colors.white);
 

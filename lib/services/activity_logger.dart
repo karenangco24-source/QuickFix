@@ -2,8 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
-/// Writes one document to `activity_logs` for each important action.
-/// It never throws, so a logging problem can't break the app.
 class ActivityLogger {
   ActivityLogger._();
   static final ActivityLogger instance = ActivityLogger._();

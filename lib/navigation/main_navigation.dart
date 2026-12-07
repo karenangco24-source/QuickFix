@@ -10,7 +10,6 @@ import '../screens/report_issue_screen.dart';
 import '../services/app_services.dart';
 import '../widgets/filter_history_controller.dart';
 
-/// The student app.
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key, required this.services});
 
@@ -23,10 +22,8 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
 
-  /// The tabs the person came from, so the back arrow can return to them.
   final List<int> _history = [];
 
-  /// Remember the filter chips of each tab so back can undo them one by one.
   final _myReportsFilter = FilterHistoryController<ReportStatus>();
   final _notificationsFilter = FilterHistoryController<NotificationType>();
 
@@ -72,7 +69,6 @@ class _MainNavigationState extends State<MainNavigation> {
 
   void _selectTab(int index) {
     if (index == _selectedIndex) return;
-    // Leaving a tab: it starts fresh on "All" next time.
     _filterFor(_selectedIndex)?.clear();
     setState(() {
       _history.add(_selectedIndex);
@@ -81,9 +77,6 @@ class _MainNavigationState extends State<MainNavigation> {
     });
   }
 
-  /// Back arrow and phone back button:
-  /// 1) undo the last filter-chip tap on this tab, if there is one;
-  /// 2) otherwise return to the previous tab.
   void _goBack() {
     if (_filterFor(_selectedIndex)?.undo() ?? false) return;
     _filterFor(_selectedIndex)?.clear();
@@ -122,8 +115,6 @@ class _MainNavigationState extends State<MainNavigation> {
     ];
 
     return PopScope(
-      // On Home the phone's back button leaves the app as usual; on any other
-      // tab it goes back (undoing chips first, then the previous tab).
       canPop: _selectedIndex == 0,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) _goBack();

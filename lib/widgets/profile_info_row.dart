@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// A read-only "label: value" row with an icon.
-/// Label and value are always visible text, and are read together by screen readers.
 class ProfileInfoRow extends StatelessWidget {
   const ProfileInfoRow({
     super.key,

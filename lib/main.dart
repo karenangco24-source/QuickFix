@@ -1,3 +1,4 @@
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
@@ -9,12 +10,17 @@ import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
   final auth = FirebaseAuthRepository();
-  await auth.init(); // restores a saved login, if there is one
+  await auth.init();
 
-  runApp(CampusFixApp(services: AppServices.firebase(auth)));
+  final services = await AppServices.firebase(auth);
+
+  runApp(CampusFixApp(services: services));
 }
 
 class CampusFixApp extends StatelessWidget {

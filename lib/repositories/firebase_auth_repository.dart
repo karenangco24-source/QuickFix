@@ -12,8 +12,6 @@ import '../services/activity_logger.dart';
 import 'auth_repository.dart';
 import 'firestore_mappers.dart';
 
-/// Real login using Firebase Authentication. The person's profile and role
-/// live in Firestore at users/{uid}.
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository({FirebaseAuth? auth, FirebaseFirestore? firestore})
       : _auth = auth ?? FirebaseAuth.instance,
@@ -26,7 +24,6 @@ class FirebaseAuthRepository implements AuthRepository {
 
   AuthUser? _user;
 
-  /// True while signIn/signUp run, so the Firebase listener doesn't race them.
   bool _manual = false;
 
   @override
@@ -38,7 +35,6 @@ class FirebaseAuthRepository implements AuthRepository {
     yield* _controller.stream;
   }
 
-  /// Call once at startup (before runApp). Restores a saved login, if any.
   Future<void> init() async {
     final firstEvent = Completer<void>();
     _auth.authStateChanges().listen((fbUser) async {
@@ -110,7 +106,6 @@ class FirebaseAuthRepository implements AuthRepository {
       final fbUser = cred.user!;
       final isStaff = profile.role == UserRole.staff;
 
-      // Only save the fields that belong to this kind of account.
       final data = <String, dynamic>{
         'fullName': profile.fullName,
         'email': email,
@@ -119,7 +114,6 @@ class FirebaseAuthRepository implements AuthRepository {
         if (isStaff) ...{
           'employeeId': profile.employeeId,
           'department': profile.department,
-          // The security rules compare this with config/staffAccess.
           'staffCode': (staffAccessCode ?? '').trim(),
         } else ...{
           'studentId': profile.studentId,
@@ -142,7 +136,6 @@ class FirebaseAuthRepository implements AuthRepository {
         );
       }
 
-      // The code is no longer needed once the rules accepted it.
       if (isStaff) {
         unawaited(
           userDoc
@@ -174,18 +167,15 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<void> signOut() async {
     final user = _user;
     if (user != null) {
-      // Log first: logging needs the person to still be signed in.
       await ActivityLogger.instance
           .log('logout', role: user.role.name)
           .timeout(const Duration(seconds: 3), onTimeout: () {});
     }
-    // Tell the app first so screens stop listening before Firebase signs out.
     _user = null;
     _controller.add(null);
     await _auth.signOut();
   }
 
-  /// Removes a login whose profile could not be saved.
   Future<void> _rollback(User fbUser) async {
     try {
       await fbUser.delete();
@@ -194,7 +184,6 @@ class FirebaseAuthRepository implements AuthRepository {
 
   Future<AuthUser> _loadAuthUser(User fbUser) async {
     final ref = _db.collection('users').doc(fbUser.uid);
-    // Right after sign-up the profile may take a moment to appear.
     for (var attempt = 0; attempt < 4; attempt++) {
       final snap = await ref.get();
       final data = snap.data();

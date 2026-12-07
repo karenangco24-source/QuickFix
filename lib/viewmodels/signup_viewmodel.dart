@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-
 import '../models/user_profile.dart';
 import '../models/user_role.dart';
 import '../repositories/auth_repository.dart';
@@ -55,7 +54,6 @@ class SignUpViewModel extends ChangeNotifier {
     _safeNotify();
   }
 
-  /// Returns true when the account was created (the person is now signed in).
   Future<bool> signUp({
     required String fullName,
     required String email,

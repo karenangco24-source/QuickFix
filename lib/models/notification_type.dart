@@ -1,9 +1,3 @@
-/// The kinds of notification the app shows.
-/// STUDENTS receive: reportReceived ("Report Submitted"), statusUpdate,
-///                   issueResolved.
-/// STAFF receive:    newReport (a student just sent a report).
-/// No Flutter/UI imports here: icons and colors live in
-/// widgets/notification_style.dart.
 enum NotificationType {
   reportReceived,
   statusUpdate,

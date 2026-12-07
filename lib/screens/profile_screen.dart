@@ -29,7 +29,6 @@ class ProfileScreen extends StatefulWidget {
   final NotificationPreferencesRepository notificationPreferences;
   final Future<void> Function() onSignOut;
 
-  /// Shows a back arrow that returns to the previous tab.
   final VoidCallback? onBack;
 
   @override
@@ -144,7 +143,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildContent(BuildContext context, UserProfile profile) {
     final isStaff = profile.role == UserRole.staff;
-    // "New Report" is a staff-only alert, so students don't get a switch for it.
     final studentTypes = NotificationType.values
         .where((t) => t != NotificationType.newReport);
 
@@ -157,7 +155,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           subtitle: _subtitle(profile),
         ),
 
-        // ---- Account ----
         const SectionHeader(icon: Icons.person_outline_rounded, title: 'Account'),
         Card(
           child: Padding(
@@ -224,7 +221,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
 
-        // ---- Notifications (students only) ----
         if (!isStaff) ...[
           const SectionHeader(
             icon: Icons.notifications_none_rounded,
@@ -250,7 +246,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ],
 
-        // ---- Help ----
         const SectionHeader(icon: Icons.help_outline_rounded, title: 'Help'),
         Card(
           clipBehavior: Clip.antiAlias,
@@ -281,7 +276,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
 
-        // ---- Sign out ----
         const SizedBox(height: 24),
         OutlinedButton.icon(
           onPressed: _confirmSignOut,

@@ -14,37 +14,45 @@ class FirestoreProfileRepository implements ProfileRepository {
   final AuthRepository _auth;
   final FirebaseFirestore _db;
 
+  UserProfile? _cachedProfile;
+
   @override
   Future<UserProfile> getProfile() async {
     final user = _auth.currentUser;
     if (user == null) throw StateError('No signed-in user.');
-    final snap = await _db.collection('users').doc(user.id).get();
-    final data = snap.data();
-    if (data == null) return user.initialProfile;
-    return userProfileFromMap(data, fallbackEmail: user.email);
+
+    return _cachedProfile ?? user.initialProfile;
   }
 
   @override
   Stream<UserProfile?> watchProfile() {
     final user = _auth.currentUser;
-    if (user == null) return Stream<UserProfile?>.value(null);
+
+    if (user == null) {
+      return Stream<UserProfile?>.value(null);
+    }
+
     return _db
         .collection('users')
         .doc(user.id)
         .snapshots()
         .map<UserProfile?>((snap) {
       final data = snap.data();
-      if (data == null) return user.initialProfile;
-      return userProfileFromMap(data, fallbackEmail: user.email);
+
+      final profile = data == null
+          ? user.initialProfile
+          : userProfileFromMap(data, fallbackEmail: user.email);
+
+      _cachedProfile = profile;
+      return profile;
     }).handleError((_) {});
   }
 
-  /// The email is the login email, so it is never changed here.
-  /// Students keep only student fields; staff keep only staff fields.
   @override
   Future<void> saveProfile(UserProfile profile) async {
     final user = _auth.currentUser;
     if (user == null) throw StateError('No signed-in user.');
+
     final isStaff = profile.role == UserRole.staff;
 
     await _db.collection('users').doc(user.id).set({
@@ -63,6 +71,9 @@ class FirestoreProfileRepository implements ProfileRepository {
       },
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
+
+    _cachedProfile = profile;
+
     ActivityLogger.instance.log('profile_updated', role: user.role.name);
   }
 }

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../models/notification_type.dart';
 
-/// UI styling for each notification type, kept out of the model.
-/// Every type has an icon and a text label, so color is never the only signal.
 extension NotificationTypeStyle on NotificationType {
   IconData get icon {
     switch (this) {

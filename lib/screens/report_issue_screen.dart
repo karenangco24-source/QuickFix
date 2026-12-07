@@ -460,8 +460,6 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
   }
 }
 
-/// The full list of places, grouped by floor, with a search box on top.
-/// Returns the chosen place when the student taps one.
 class _LocationPickerSheet extends StatefulWidget {
   const _LocationPickerSheet({this.selected});
 
@@ -628,8 +626,6 @@ class SubmissionConfirmationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // The back arrow is shown automatically, so the student can always
-      // go back to where they came from.
       appBar: AppBar(
         title: const Text(
           'Submission Confirmation',

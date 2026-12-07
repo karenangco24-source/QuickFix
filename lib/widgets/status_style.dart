@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../models/report_status.dart';
 
-/// UI styling for each status, kept out of the model.
-/// Color is never the only signal: every status also has an icon and a label.
 extension ReportStatusStyle on ReportStatus {
   IconData get icon {
     switch (this) {

@@ -18,25 +18,16 @@ class NotificationsScreen extends StatefulWidget {
   });
 
   final NotificationRepository repository;
-
-  /// Remembers the selected chip and the chips before it (for the back arrow).
   final FilterHistoryController<NotificationType> filter;
-
-  /// Which categories appear as filter chips (besides "All").
-  /// With only one category, the filter bar is hidden.
   final List<NotificationType> filterTypes;
-
-  /// Shows a back arrow that undoes chip taps, then returns to the previous tab.
   final VoidCallback? onBack;
 
-  /// Students: submitted, status updates and resolved issues.
   static const List<NotificationType> studentTypes = [
     NotificationType.reportReceived,
     NotificationType.statusUpdate,
     NotificationType.issueResolved,
   ];
 
-  /// Staff: new reports from students.
   static const List<NotificationType> staffTypes = [
     NotificationType.newReport,
   ];
@@ -64,7 +55,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     super.dispose();
   }
 
-  /// Keeps the list in step with the chip chosen (or undone) in the controller.
   void _syncFilter() {
     _viewModel.selectFilter(widget.filter.selected);
   }

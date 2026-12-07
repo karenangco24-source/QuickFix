@@ -11,7 +11,6 @@ import '../screens/staff_reports_screen.dart';
 import '../services/app_services.dart';
 import '../widgets/filter_history_controller.dart';
 
-/// The staff app.
 class StaffNavigation extends StatefulWidget {
   const StaffNavigation({super.key, required this.services});
 
@@ -24,10 +23,8 @@ class StaffNavigation extends StatefulWidget {
 class _StaffNavigationState extends State<StaffNavigation> {
   int _selectedIndex = 0;
 
-  /// The tabs the person came from, so the back arrow can return to them.
   final List<int> _history = [];
 
-  /// Remember the filter chips of each tab so back can undo them one by one.
   final _reportsFilter = FilterHistoryController<ReportStatus>();
   final _notificationsFilter = FilterHistoryController<NotificationType>();
 
@@ -79,7 +76,6 @@ class _StaffNavigationState extends State<StaffNavigation> {
       _openReports(null);
       return;
     }
-    // Leaving a tab: it starts fresh on "All" next time.
     _filterFor(_selectedIndex)?.clear();
     setState(() {
       _pushHistory();
@@ -87,7 +83,6 @@ class _StaffNavigationState extends State<StaffNavigation> {
     });
   }
 
-  /// Opens the Reports tab, optionally already filtered to one status.
   void _openReports(ReportStatus? filter) {
     if (_selectedIndex != 1) {
       _filterFor(_selectedIndex)?.clear();
@@ -96,13 +91,9 @@ class _StaffNavigationState extends State<StaffNavigation> {
         _selectedIndex = 1;
       });
     }
-    // Back from here returns to where the person came from (e.g. Home).
     _reportsFilter.reset(filter);
   }
 
-  /// Back arrow and phone back button:
-  /// 1) undo the last filter-chip tap on this tab, if there is one;
-  /// 2) otherwise return to the previous tab.
   void _goBack() {
     if (_filterFor(_selectedIndex)?.undo() ?? false) return;
     _filterFor(_selectedIndex)?.clear();
@@ -160,8 +151,6 @@ class _StaffNavigationState extends State<StaffNavigation> {
     ];
 
     return PopScope(
-      // On Home the phone's back button leaves the app as usual; on any other
-      // tab it goes back (undoing chips first, then the previous tab).
       canPop: _selectedIndex == 0,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) _goBack();

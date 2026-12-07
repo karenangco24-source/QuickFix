@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Heading for a group of settings. Marked as a header for screen readers.
 class SectionHeader extends StatelessWidget {
   const SectionHeader({super.key, required this.icon, required this.title});
 

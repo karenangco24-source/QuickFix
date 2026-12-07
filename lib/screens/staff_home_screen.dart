@@ -6,8 +6,6 @@ import '../models/user_profile.dart';
 import '../repositories/profile_repository.dart';
 import '../theme/app_theme.dart';
 
-/// The staff Home tab: a welcome banner, a report overview (each box opens
-/// the Reports list for that status) and the newest reports to look at.
 class StaffHomeScreen extends StatefulWidget {
   const StaffHomeScreen({
     super.key,
@@ -23,7 +21,6 @@ class StaffHomeScreen extends StatefulWidget {
   final Stream<List<Report>> reports;
   final Stream<int> unreadCount;
 
-  /// Opens the Reports tab. A null filter means "all reports".
   final void Function(ReportStatus? filter) onOpenReports;
   final VoidCallback onOpenNotifications;
   final void Function(Report report) onOpenReport;
@@ -58,7 +55,6 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ---- Header ----
             Row(
               children: [
                 Container(
@@ -121,7 +117,6 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
             ),
             const SizedBox(height: 32),
 
-            // ---- Greeting ----
             StreamBuilder<UserProfile?>(
               stream: _profileStream,
               builder: (context, snapshot) {
@@ -150,7 +145,6 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
             ),
             const SizedBox(height: 25),
 
-            // ---- Banner ----
             Material(
               color: AppTheme.primaryYellow,
               borderRadius: BorderRadius.circular(24),
@@ -230,7 +224,6 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
             ),
             const SizedBox(height: 30),
 
-            // ---- Report overview + Needs your attention ----
             const Text(
               'Report overview',
               style: TextStyle(
@@ -349,7 +342,6 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
   }
 }
 
-/// A tappable box showing how many reports have one status.
 class _OverviewTile extends StatelessWidget {
   const _OverviewTile({
     required this.icon,
@@ -420,7 +412,6 @@ class _OverviewTile extends StatelessWidget {
   }
 }
 
-/// A newly submitted report that has not been looked at yet.
 class _AttentionTile extends StatelessWidget {
   const _AttentionTile({required this.report, required this.onTap});
 

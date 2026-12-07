@@ -16,6 +16,7 @@ class Report {
     this.proofPhotoPath,
     this.updatedByName,
     this.updatedAt,
+    this.syncStatus = 'synced',
   });
 
   final String id;
@@ -27,13 +28,12 @@ class Report {
   final String location;
   final ReportStatus status;
   final DateTime submittedAt;
-
   final String? photoPath;
-
   final String? statusNote;
   final String? proofPhotoPath;
   final String? updatedByName;
   final DateTime? updatedAt;
+  final String syncStatus;
 
   Report copyWith({
     ReportStatus? status,
@@ -41,6 +41,7 @@ class Report {
     String? proofPhotoPath,
     String? updatedByName,
     DateTime? updatedAt,
+    String? syncStatus,
   }) {
     return Report(
       id: id,
@@ -57,6 +58,7 @@ class Report {
       proofPhotoPath: proofPhotoPath ?? this.proofPhotoPath,
       updatedByName: updatedByName ?? this.updatedByName,
       updatedAt: updatedAt ?? this.updatedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
     );
   }
 }

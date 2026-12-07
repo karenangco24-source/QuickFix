@@ -5,7 +5,6 @@ import '../models/report_status.dart';
 import '../models/user_profile.dart';
 import '../models/user_role.dart';
 
-/// Enums are stored as text (their Dart names), e.g. "inProgress".
 ReportStatus reportStatusFromString(String? value) {
   return ReportStatus.values.firstWhere(
     (s) => s.name == value,

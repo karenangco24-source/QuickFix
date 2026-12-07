@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-
 import '../models/report_status.dart';
 import 'status_style.dart';
 
-/// Shows a status using icon + text + color together.
 class StatusChip extends StatelessWidget {
   const StatusChip({super.key, required this.status});
 

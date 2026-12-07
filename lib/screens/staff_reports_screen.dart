@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../models/report.dart';
 import '../models/report_status.dart';
 import '../repositories/notification_repository.dart';
@@ -25,12 +24,8 @@ class StaffReportsScreen extends StatefulWidget {
   final StaffReportRepository reportRepository;
   final NotificationRepository notificationRepository;
   final ProfileRepository profileRepository;
-
-  /// Remembers the selected chip and the chips before it (for the back arrow).
-  /// The Home boxes also use it to open this tab already filtered.
   final FilterHistoryController<ReportStatus> filter;
 
-  /// Shows a back arrow that undoes chip taps, then returns to the previous tab.
   final VoidCallback? onBack;
 
   @override
@@ -56,7 +51,6 @@ class _StaffReportsScreenState extends State<StaffReportsScreen> {
     super.dispose();
   }
 
-  /// Keeps the list in step with the chip chosen (or undone) in the controller.
   void _syncFilter() {
     _viewModel.selectFilter(widget.filter.selected);
   }

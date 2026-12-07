@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// One chip in a [ScrollableFilterBar]. A null [value] means "All".
 class FilterOption<T> {
   const FilterOption({required this.label, required this.value});
 
@@ -8,9 +7,6 @@ class FilterOption<T> {
   final T? value;
 }
 
-/// A single row of filter chips. If the chips are wider than the screen,
-/// the row scrolls sideways. Compact chips fit more on screen, and the
-/// selected chip is always scrolled fully into view.
 class ScrollableFilterBar<T> extends StatefulWidget {
   const ScrollableFilterBar({
     super.key,
@@ -87,7 +83,6 @@ class _ScrollableFilterBarState<T> extends State<ScrollableFilterBar<T>> {
         option.label,
         style: TextStyle(
           fontSize: 13,
-          // Bold as well as colored, so selection is not shown by color alone.
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
         ),
       ),

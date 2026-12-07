@@ -1,8 +1,6 @@
 import 'notification_type.dart';
 import 'report_status.dart';
 
-/// Immutable notification model.
-/// Named AppNotification to avoid clashing with Flutter's own Notification class.
 class AppNotification {
   const AppNotification({
     required this.id,
@@ -22,7 +20,6 @@ class AppNotification {
   final String reportId;
   final DateTime createdAt;
 
-  /// The report status this notification is about (shown as a status chip).
   final ReportStatus? status;
   final bool isRead;
 

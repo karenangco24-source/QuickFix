@@ -1,5 +1,5 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
-
 import '../models/notification_type.dart';
 import '../models/report.dart';
 import '../repositories/notification_repository.dart';
@@ -38,10 +38,14 @@ class ReportIssueViewModel extends ChangeNotifier {
     required String location,
     String? photoPath,
   }) async {
+    if (_isSubmitting) return null;
+
     _isSubmitting = true;
     notifyListeners();
+
     try {
       final profile = await _profileRepository.getProfile();
+
       final report = await _reportRepository.submitReport(
         reporterName: profile.fullName,
         title: title,
@@ -51,40 +55,48 @@ class ReportIssueViewModel extends ChangeNotifier {
         photoPath: photoPath,
       );
 
-      // 1) Confirmation for the STUDENT: their report has been submitted.
-      try {
-        await _notificationRepository.addNotification(
-          userId: report.reporterId,
-          type: NotificationType.reportReceived,
-          title: 'Report submitted',
-          message:
-              'Your report "${report.title}" has been submitted. The campus team will review it soon.',
-          reportId: report.id,
-          status: report.status,
-        );
-      } catch (_) {
-        // The report is saved even if a notification fails.
-      }
-
-      // 2) Alert for ALL STAFF that a new report came in.
-      try {
-        await _notificationRepository.addNotification(
-          userId: report.reporterId,
-          type: NotificationType.newReport,
-          title: 'New report submitted',
-          message:
-              '${profile.fullName} reported "${report.title}" at ${report.location}.',
-          reportId: report.id,
-          status: report.status,
-        );
-      } catch (_) {}
+      unawaited(_sendNotifications(report, profile.fullName));
 
       return report;
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Report submission failed: $error');
       return null;
     } finally {
       _isSubmitting = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> _sendNotifications(
+    Report report,
+    String reporterName,
+  ) async {
+    try {
+      await _notificationRepository.addNotification(
+        userId: report.reporterId,
+        type: NotificationType.reportReceived,
+        title: 'Report submitted',
+        message:
+            'Your report "${report.title}" has been submitted. The campus team will review it soon.',
+        reportId: report.id,
+        status: report.status,
+      );
+    } catch (error) {
+      debugPrint('Student notification failed: $error');
+    }
+
+    try {
+      await _notificationRepository.addNotification(
+        userId: report.reporterId,
+        type: NotificationType.newReport,
+        title: 'New report submitted',
+        message:
+            '$reporterName reported "${report.title}" at ${report.location}.',
+        reportId: report.id,
+        status: report.status,
+      );
+    } catch (error) {
+      debugPrint('Staff notification failed: $error');
     }
   }
 }
