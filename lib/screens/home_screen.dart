@@ -37,6 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
         .split(RegExp(r'\s+'))
         .where((p) => p.isNotEmpty)
         .toList();
+
     return parts.isEmpty ? null : parts.first;
   }
 
@@ -44,7 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(22, 20, 22, 28),
+        padding: const EdgeInsets.fromLTRB(22, 20, 22, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -98,12 +99,13 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: 30),
 
             StreamBuilder<UserProfile?>(
               stream: _profileStream,
               builder: (context, snapshot) {
                 final firstName = _firstName(snapshot.data?.fullName);
+
                 return Text(
                   firstName == null
                       ? 'Hello, there! 👋'
@@ -117,9 +119,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
               },
             ),
+
             const SizedBox(height: 8),
+
             const Text(
-              'Help keep our campus safe, clean, and comfortable.',
+              'Notice something that needs fixing? '
+              'Your report helps make our campus better.',
               style: TextStyle(
                 fontSize: 14,
                 height: 1.5,
@@ -127,7 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            const SizedBox(height: 25),
+            const SizedBox(height: 24),
 
             Material(
               color: AppTheme.primaryYellow,
@@ -140,20 +145,40 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.65),
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: const Icon(
-                          Icons.add_a_photo_outlined,
-                          size: 25,
-                          color: AppTheme.darkText,
-                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.7),
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            child: const Icon(
+                              Icons.add_a_photo_outlined,
+                              size: 25,
+                              color: AppTheme.darkText,
+                            ),
+                          ),
+
+                          Container(
+                            width: 76,
+                            height: 76,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.35),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.home_repair_service_rounded,
+                              size: 43,
+                              color: AppTheme.darkText,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 22),
+
+                      const SizedBox(height: 17),
+
                       const Text(
                         'Something needs fixing?',
                         style: TextStyle(
@@ -162,16 +187,21 @@ class _HomeScreenState extends State<HomeScreen> {
                           color: AppTheme.darkText,
                         ),
                       ),
+
                       const SizedBox(height: 7),
+
                       const Text(
-                        'Report a damaged facility in just a few steps.',
+                        'From damaged chairs to broken lights, '
+                        'let the maintenance team know.',
                         style: TextStyle(
                           fontSize: 13,
                           height: 1.5,
                           color: AppTheme.darkText,
                         ),
                       ),
-                      const SizedBox(height: 20),
+
+                      const SizedBox(height: 19),
+
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
@@ -207,7 +237,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            const SizedBox(height: 30),
+            const SizedBox(height: 28),
 
             const Text(
               'Quick access',
@@ -217,6 +247,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: AppTheme.darkText,
               ),
             ),
+
             const SizedBox(height: 14),
 
             Row(
@@ -241,7 +272,117 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
 
-            const SizedBox(height: 25),
+            const SizedBox(height: 30),
+
+            const Text(
+              'What can you report?',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
+                color: AppTheme.darkText,
+              ),
+            ),
+
+            const SizedBox(height: 6),
+
+            const Text(
+              'Help us identify problems around campus.',
+              style: TextStyle(
+                fontSize: 13,
+                color: AppTheme.mutedText,
+              ),
+            ),
+
+            const SizedBox(height: 15),
+
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.65,
+              children: const [
+                _ReportTypeCard(
+                  icon: Icons.chair_alt_rounded,
+                  title: 'Damaged furniture',
+                  description: 'Broken chairs and desks',
+                ),
+                _ReportTypeCard(
+                  icon: Icons.lightbulb_outline_rounded,
+                  title: 'Electrical issues',
+                  description: 'Lights and outlets',
+                ),
+                _ReportTypeCard(
+                  icon: Icons.water_drop_outlined,
+                  title: 'Plumbing problems',
+                  description: 'Leaks and water issues',
+                ),
+                _ReportTypeCard(
+                  icon: Icons.cleaning_services_outlined,
+                  title: 'Cleanliness',
+                  description: 'Waste and sanitation',
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 30),
+
+            const Text(
+              'How CampusFix works',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w800,
+                color: AppTheme.darkText,
+              ),
+            ),
+
+            const SizedBox(height: 14),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF8E5),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: const Color(0xFFF4E7C3),
+                ),
+              ),
+              child: const Column(
+                children: [
+                  _HowItWorksStep(
+                    number: '01',
+                    icon: Icons.edit_note_rounded,
+                    title: 'Report an issue',
+                    description:
+                        'Describe the problem and provide its exact location.',
+                  ),
+
+                  SizedBox(height: 19),
+
+                  _HowItWorksStep(
+                    number: '02',
+                    icon: Icons.manage_search_rounded,
+                    title: 'The team reviews it',
+                    description:
+                        'Your concern is received and reviewed by the maintenance team.',
+                  ),
+
+                  SizedBox(height: 19),
+
+                  _HowItWorksStep(
+                    number: '03',
+                    icon: Icons.task_alt_rounded,
+                    title: 'Track the progress',
+                    description:
+                        'Check your reports for updates on their status.',
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 24),
 
             Container(
               width: double.infinity,
@@ -319,7 +460,9 @@ class _QuickAccessCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFEDE8DC)),
+            border: Border.all(
+              color: const Color(0xFFEDE8DC),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -346,6 +489,143 @@ class _QuickAccessCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ReportTypeCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+
+  const _ReportTypeCard({
+    required this.icon,
+    required this.title,
+    required this.description,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: AppTheme.cardWhite,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: const Color(0xFFEDE8DC),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 39,
+            height: 39,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF1C2),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              icon,
+              color: AppTheme.darkText,
+              size: 22,
+            ),
+          ),
+
+          const SizedBox(width: 10),
+
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.darkText,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  description,
+                  style: const TextStyle(
+                    fontSize: 9,
+                    color: AppTheme.mutedText,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HowItWorksStep extends StatelessWidget {
+  final String number;
+  final IconData icon;
+  final String title;
+  final String description;
+
+  const _HowItWorksStep({
+    required this.number,
+    required this.icon,
+    required this.title,
+    required this.description,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 43,
+          height: 43,
+          decoration: BoxDecoration(
+            color: AppTheme.primaryYellow,
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Icon(
+            icon,
+            size: 23,
+            color: AppTheme.darkText,
+          ),
+        ),
+
+        const SizedBox(width: 13),
+
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '$number  ·  $title',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.darkText,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                description,
+                style: const TextStyle(
+                  fontSize: 11,
+                  height: 1.5,
+                  color: AppTheme.mutedText,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
